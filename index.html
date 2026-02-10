@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rural Bus Guide</title>
+    <style>
+      :root {
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color-scheme: light;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 0;
+        background: #f3f4f6;
+        color: #111827;
+        display: flex;
+        justify-content: center;
+      }
+      .app {
+        max-width: 480px;
+        width: 100%;
+        padding: 16px 16px 32px;
+      }
+      .card-shell {
+        background: #ffffff;
+        border-radius: 18px;
+        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.1);
+        padding: 16px 16px 20px;
+      }
+      h1 {
+        font-size: 1.3rem;
+        margin: 0 0 2px;
+      }
+      .row-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+      }
+      .subtitle {
+        font-size: 0.8rem;
+        color: #6b7280;
+        margin: 0 0 12px;
+      }
+      .lang-toggle {
+        display: inline-flex;
+        padding: 2px;
+        border-radius: 999px;
+        background: #e5e7eb;
+        gap: 2px;
+      }
+      .lang-btn {
+        font-size: 0.7rem;
+        padding: 4px 7px;
+        border-radius: 999px;
+        border: none;
+        background: transparent;
+        color: #4b5563;
+        cursor: pointer;
+        min-width: 34px;
+        text-align: center;
+      }
+      .lang-btn.active {
+        background: #2563eb;
+        color: #f9fafb;
+      }
+      .field {
+        margin-bottom: 10px;
+      }
+      label {
+        font-size: 0.8rem;
+        display: block;
+        margin-bottom: 4px;
+        color: #374151;
+      }
+      input {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid #d1d5db;
+        background: #f9fafb;
+        color: #111827;
+        font-size: 0.9rem;
+      }
+      input:focus {
+        outline: 2px solid #2563eb;
+        outline-offset: 1px;
+        border-color: #2563eb;
+        background: #ffffff;
+      }
+      .hint {
+        font-size: 0.72rem;
+        color: #9ca3af;
+        margin-top: 3px;
+      }
+      button.main {
+        width: 100%;
+        padding: 10px 14px;
+        border-radius: 999px;
+        border: none;
+        background: linear-gradient(90deg, #2563eb, #38bdf8);
+        color: white;
+        font-weight: 600;
+        cursor: pointer;
+        font-size: 0.95rem;
+        margin-top: 4px;
+      }
+      button.main:active {
+        transform: translateY(1px);
+      }
+      .section-title {
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin-top: 16px;
+        margin-bottom: 4px;
+        color: #111827;
+      }
+      .section-sub {
+        font-size: 0.72rem;
+        color: #9ca3af;
+        margin-bottom: 6px;
+      }
+      .preset-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 4px;
+      }
+      .preset-btn {
+        border-radius: 999px;
+        border: 1px solid #e5e7eb;
+        background: #f9fafb;
+        color: #374151;
+        padding: 4px 8px;
+        font-size: 0.72rem;
+        cursor: pointer;
+      }
+      .preset-btn:active {
+        background: #e5e7eb;
+      }
+      .route-card {
+        background: #f9fafb;
+        border-radius: 14px;
+        border: 1px solid #e5e7eb;
+        padding: 10px 10px 10px;
+        margin-bottom: 8px;
+      }
+      .route-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 8px;
+      }
+      .route-main {
+        font-weight: 600;
+        font-size: 0.9rem;
+        color: #111827;
+      }
+      .route-time {
+        font-size: 0.76rem;
+        color: #6b7280;
+        white-space: nowrap;
+      }
+      .route-detail {
+        font-size: 0.76rem;
+        color: #4b5563;
+        margin-top: 4px;
+      }
+      .stop-row {
+        font-size: 0.76rem;
+        margin-top: 4px;
+      }
+      .stop-label {
+        color: #6b7280;
+        margin-bottom: 1px;
+      }
+      .stop-name-en {
+        font-weight: 600;
+        color: #111827;
+      }
+      .stop-name-ja {
+        color: #6b7280;
+        margin-left: 2px;
+      }
+      .stop-landmark {
+        font-size: 0.72rem;
+        color: #6b7280;
+        margin-top: 2px;
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 0.7rem;
+        padding: 2px 7px;
+        border-radius: 999px;
+        border: 1px solid #e5e7eb;
+        color: #111827;
+        background: #eef2ff;
+        margin-right: 4px;
+      }
+      a.map-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 0.7rem;
+        margin-top: 3px;
+        color: #2563eb;
+        text-decoration: none;
+      }
+      a.map-link:hover {
+        text-decoration: underline;
+      }
+      .announce {
+        font-size: 0.74rem;
+        margin-top: 6px;
+        padding-top: 6px;
+        border-top: 1px dashed #e5e7eb;
+        color: #6b7280;
+      }
+      .pill-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        margin-top: 5px;
+      }
+      .pill {
+        font-size: 0.7rem;
+        padding: 3px 7px;
+        border-radius: 999px;
+        background: #e5e7eb;
+        border: 1px solid #e5e7eb;
+        color: #374151;
+      }
+      .empty {
+        font-size: 0.78rem;
+        color: #9ca3af;
+        margin-top: 8px;
+      }
+      .tips-card {
+        border-radius: 14px;
+        border: 1px solid #e5e7eb;
+        background: #f9fafb;
+        padding: 10px;
+        font-size: 0.74rem;
+        color: #374151;
+      }
+      .tips-card ul {
+        padding-left: 16px;
+        margin: 4px 0 0;
+      }
+      .tips-card li {
+        margin-bottom: 2px;
+      }
+      .tips-heading {
+        font-weight: 600;
+        margin-bottom: 4px;
+        color: #111827;
+      }
+      .tips-sub {
+        color: #6b7280;
+        margin-bottom: 4px;
+      }
+      .phrase {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+          "Liberation Mono", "Courier New", monospace;
+        font-size: 0.72rem;
+        background: #e5e7eb;
+        border-radius: 6px;
+        padding: 2px 4px;
+      }
+      .mini-timetable {
+        margin-top: 6px;
+        padding-top: 6px;
+        border-top: 1px dashed #e5e7eb;
+        font-size: 0.72rem;
+        color: #4b5563;
+      }
+      .mini-timetable-row {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 2px;
+      }
+      .mini-timetable-time {
+        font-weight: 600;
+      }
+      .mini-timetable-note {
+        font-size: 0.7rem;
+        color: #6b7280;
+      }
+      .photo-guide {
+        margin-top: 6px;
+        padding-top: 6px;
+        border-top: 1px dashed #e5e7eb;
+        font-size: 0.72rem;
+        color: #6b7280;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <div class="card-shell">
+        <div class="row-top">
+          <div>
+            <h1 id="title">Rural Bus Guide</h1>
+            <div class="subtitle" id="subtitle">
+              Find bus stops and routes in Japan's countryside.
+            </div>
+          </div>
+          <div class="lang-toggle">
+            <button class="lang-btn active" data-lang="en">EN</button>
+            <button class="lang-btn" data-lang="ja">日本語</button>
+            <button class="lang-btn" data-lang="zh">中文</button>
+            <button class="lang-btn" data-lang="ko">한국어</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label id="fromLabel" for="from">From (your current area)</label>
+          <input id="from" placeholder="e.g. Kawaguchiko Station" />
+          <div class="hint" id="fromHint">
+            Example: Kawaguchiko Station, hotel name, area name
+          </div>
+        </div>
+
+        <div class="field">
+          <label id="toLabel" for="to">To (destination)</label>
+          <input id="to" placeholder="e.g. Iyashi no Sato" />
+          <div class="hint" id="toHint">
+            Example: Iyashi no Sato, onsen, viewpoint, shrine
+          </div>
+        </div>
+
+        <button class="main" id="searchBtn">Search bus routes</button>
+
+        <div class="section-title" id="presetTitle">Quick examples</div>
+        <div class="section-sub" id="presetSub">
+          Tap to fill the form. These are common tourist situations.
+        </div>
+        <div class="preset-row" id="presets"></div>
+
+        <div class="section-title" id="routesTitle">Suggested routes</div>
+        <div id="routes"></div>
+
+        <div class="section-title" id="tipsTitle">Bus tips in Japan</div>
+        <div class="tips-card" id="tipsCard"></div>
+      </div>
+    </div>
+
+    <script>
+      const TEXT = {
+        en: {
+          title: "Rural Bus Guide",
+          subtitle:
+            "Find bus stops and routes in Japan's countryside. This is a demo app.",
+          fromLabel: "From (your current area)",
+          fromHint:
+            "Example: Kawaguchiko Station, hotel name, area name (city / village)",
+          toLabel: "To (destination)",
+          toHint:
+            "Example: Iyashi no Sato, onsen, viewpoint, shrine, station",
+          searchBtn: "Search bus routes",
+          presetTitle: "Quick examples",
+          presetSub: "Tap to fill the form. These are common tourist situations.",
+          routesTitle: "Suggested routes",
+          tipsTitle: "Bus tips in Japan",
+          tips: {
+            lastBusHeading: "Last bus & missed bus",
+            lastBusSub:
+              "In rural areas, the last bus can be early. If you miss one bus, the next may be 30–60 minutes later.",
+            lastBusList: [
+              "Check the last bus time at the stop.",
+              "If you are not sure, ask the driver before paying.",
+            ],
+            phrasesHeading: "Useful phrases",
+            phrases: [
+              "Does this bus go to ___?",
+              "Please tell me when we arrive at ___.",
+            ],
+            jpExample:
+              "Japanese examples: \"このバスは___に行きますか？\" \"___に着いたら教えてください。\"",
+          },
+          empty:
+            'No route found in this demo data. Try: <b>From</b> "Kawaguchiko Station" / <b>To</b> "Iyashi no Sato".',
+          board: "Board at:",
+          alight: "Get off at:",
+          openMap: "Open in Google Maps",
+          busAnnEn: "Bus announcement (English-style):",
+          busAnnJa: "Bus announcement (Japanese example):",
+          tipLabel: "Tip:",
+          landmarkLabel: "Landmark:",
+          findStopTitle: "How to find this stop (image idea)",
+          miniTimeTitle: "Example departures (demo)",
+        },
+        ja: {
+          title: "Rural Bus Guide",
+          subtitle:
+            "日本の地方・田舎エリアで、どのバスに乗ればいいか・どのバス停で乗り降りすればいいかを多言語で案内するデモアプリです。",
+          fromLabel: "出発地（今いる場所）",
+          fromHint:
+            "例: Kawaguchiko Station, 宿泊先の名前, ○○ City / ○○ Village", // 入力は基本英語を想定
+          toLabel: "目的地",
+          toHint:
+            "例: Iyashi no Sato, onsen, viewpoint, shrine, station",
+          searchBtn: "バスルートを検索",
+          presetTitle: "よくあるシチュエーション",
+          presetSub: "タップすると入力欄が自動で埋まります。観光でよくありそうな例です。",
+          routesTitle: "候補ルート",
+          tipsTitle: "日本のバス利用のポイント",
+          tips: {
+            lastBusHeading: "終バス・乗り遅れに注意",
+            lastBusSub:
+              "地方のバスは本数が少なく、終バスも早めです。1本逃すと次が30〜60分後になることもあります。",
+            lastBusList: [
+              "バス停の時刻表で終バスの時間を確認する。",
+              "不安なときは、運賃を払う前に運転手に確認する。",
+            ],
+            phrasesHeading: "便利な英語フレーズ",
+            phrases: [
+              "Does this bus go to ___?",
+              "Please tell me when we arrive at ___.",
+            ],
+            jpExample:
+              "日本語の例: 「このバスは___に行きますか？」「___に着いたら教えてください。」",
+          },
+          empty:
+            'このデモデータでは該当ルートが見つかりませんでした。<br />試しに <b>From</b> "Kawaguchiko Station" / <b>To</b> "Iyashi no Sato" を入力してみてください。',
+          board: "乗るバス停:",
+          alight: "降りるバス停:",
+          openMap: "Googleマップで開く",
+          busAnnEn: "車内アナウンス（英語イメージ）:",
+          busAnnJa: "車内アナウンス（日本語の例）:",
+          tipLabel: "Tip:",
+          landmarkLabel: "目印:",
+          findStopTitle: "このバス停の見つけ方（写真イメージ）",
+          miniTimeTitle: "出発時刻のイメージ（デモ）",
+        },
+        zh: {
+          title: "日本乡村巴士向导",
+          subtitle:
+            "帮助游客在日本乡村找到巴士与车站位置的演示应用。界面为多语言。",
+          fromLabel: "出发地（您现在所在的地方）",
+          fromHint:
+            "例如：Kawaguchiko Station（河口湖站）、酒店名称、城市/村庄名称",
+          toLabel: "目的地",
+          toHint:
+            "例如：Iyashi no Sato、温泉、观景点、神社、车站",
+          searchBtn: "搜索巴士路线",
+          presetTitle: "常见情境",
+          presetSub: "点一下即可自动填写，是游客经常遇到的场景。",
+          routesTitle: "推荐路线",
+          tipsTitle: "在日本乘坐巴士的小提示",
+          tips: {
+            lastBusHeading: "末班车与错过巴士",
+            lastBusSub:
+              "在乡村地区，末班车可能比较早。如果错过一班车，下一班可能要等30～60分钟。",
+            lastBusList: [
+              "在巴士站查看末班车时间。",
+              "如果不确定，在付款前先向司机确认。",
+            ],
+            phrasesHeading: "实用英文句子",
+            phrases: [
+              "Does this bus go to ___?",
+              "Please tell me when we arrive at ___.",
+            ],
+            jpExample:
+              "日文示例：『このバスは___に行きますか？』『___に着いたら教えてください。』",
+          },
+          empty:
+            '示例数据中没有找到符合的路线。可以尝试：<b>From</b> “Kawaguchiko Station” / <b>To</b> “Iyashi no Sato”。',
+          board: "上车站：",
+          alight: "下车站：",
+          openMap: "在 Google 地图中打开",
+          busAnnEn: "车内英语广播示例：",
+          busAnnJa: "车内日语广播示例：",
+          tipLabel: "提示：",
+          landmarkLabel: "附近标志物：",
+          findStopTitle: "如何找到此车站（图片示意）",
+          miniTimeTitle: "发车时间示例（演示数据）",
+        },
+        ko: {
+          title: "일본 시골 버스 가이드",
+          subtitle:
+            "일본 지방·시골 지역에서 어떤 버스를 타고 어디에서 타고 내려야 하는지 안내하는 데모 앱입니다.",
+          fromLabel: "출발지 (현재 위치 근처)",
+          fromHint:
+            "예: Kawaguchiko Station, 호텔 이름, ○○ City / ○○ Village",
+          toLabel: "도착지",
+          toHint:
+            "예: Iyashi no Sato, 온천, 전망 포인트, 신사, 역",
+          searchBtn: "버스 경로 검색",
+          presetTitle: "자주 있는 상황",
+          presetSub: "탭하면 입력란이 자동으로 채워집니다. 여행 때 자주 있는 예시입니다.",
+          routesTitle: "추천 경로",
+          tipsTitle: "일본 버스 이용 팁",
+          tips: {
+            lastBusHeading: "막차·놓친 버스 주의",
+            lastBusSub:
+              "지방 버스는 배차 간격이 길고 막차도 이른 편입니다. 한 대 놓치면 다음 버스까지 30~60분 걸릴 수 있습니다.",
+            lastBusList: [
+              "정류장의 시간표에서 막차 시간을 확인하세요.",
+              "불안하면 요금을 내기 전에 기사에게 먼저 확인하세요.",
+            ],
+            phrasesHeading: "유용한 영어 문장",
+            phrases: [
+              "Does this bus go to ___?",
+              "Please tell me when we arrive at ___.",
+            ],
+            jpExample:
+              "일본어 예: 『このバスは___に行きますか？』『___に着いたら教えてください.』",
+          },
+          empty:
+            '이 데모 데이터에서는 해당 경로를 찾지 못했습니다.<br />예시로 <b>From</b> "Kawaguchiko Station" / <b>To</b> "Iyashi no Sato" 를 입력해 보세요.',
+          board: "탑승 정류장:",
+          alight: "하차 정류장:",
+          openMap: "Google 지도에서 열기",
+          busAnnEn: "버스 영어 안내(예시):",
+          busAnnJa: "버스 일본어 안내(예시):",
+          tipLabel: "Tip:",
+          landmarkLabel: "랜드마크:",
+          findStopTitle: "이 정류장을 찾는 방법(사진 이미지)",
+          miniTimeTitle: "출발 시간 예시(데모 데이터)",
+        },
+      };
+
+      let currentLang = "en";
+
+      const ROUTES = [
+        {
+          id: "kawaguchiko-iyashi-1",
+          tags: ["kawaguchiko", "iyashi", "lake", "saiko"],
+          fromKeywords: ["kawaguchiko station", "kawaguchiko", "station"],
+          toKeywords: ["iyashi no sato", "iyashi", "saiko", "village"],
+          summaryEn: "Direct bus from Kawaguchiko Station to Iyashi no Sato",
+          summaryJa: "河口湖駅から西湖いやしの里根場へ直行する観光バス",
+          duration: "approx. 40 min",
+          fare: "about 1,300 JPY (one way)",
+          busNumber: "Sightseeing Bus Blue Line",
+          steps: {
+            board: {
+              en: "Kawaguchiko Station Bus Stop 1",
+              ja: "河口湖駅 1番乗り場",
+              mapUrl:
+                "https://www.google.com/maps/search/?api=1&query=Kawaguchiko+Station+Bus+Stop+1",
+              landmarkEn:
+                "In front of Kawaguchiko Station, near the tourist information center.",
+              landmarkJa: "河口湖駅前の観光案内所付近。駅出口を出てまっすぐ進んだ左側。",
+            },
+            alight: {
+              en: "Iyashi no Sato bus stop",
+              ja: "西湖いやしの里根場 バス停",
+              mapUrl:
+                "https://www.google.com/maps/search/?api=1&query=Iyashi+no+Sato+bus+stop",
+              landmarkEn:
+                "In front of the Iyashi no Sato entrance gate.",
+              landmarkJa: "西湖いやしの里根場入口の門の前。駐車場のすぐそば。",
+            },
+          },
+          notes: [
+            "Pay when you get off. You can use IC card or cash.",
+            "Keep your ticket until you leave the bus.",
+            "Buses may be crowded on weekends and holidays.",
+          ],
+          announce: {
+            before: "Next, Iyashi no Sato.",
+            ja: "次は、西湖いやしの里根場です。",
+            tip: "Listen for 'Iyashi no Sato' or watch the display above the door.",
+          },
+          headwayInfo: {
+            approxEn: "About every 60 minutes during daytime.",
+            approxJa: "日中はおおむね60分に1本。",
+            lastBusEn: "Last bus around 17:30–18:00 (varies by season).",
+            lastBusJa: "終バスは17:30〜18:00頃（季節により変動）。",
+            sampleDepartures: ["11:10", "12:10", "13:10"],
+          },
+        },
+        {
+          id: "kawaguchiko-lake-view-1",
+          tags: ["kawaguchiko", "lake", "view", "park"],
+          fromKeywords: ["kawaguchiko station", "kawaguchiko", "station"],
+          toKeywords: ["lake", "view", "viewpoint", "park"],
+          summaryEn: "Lake Kawaguchi scenic viewpoint loop bus",
+          summaryJa: "河口湖周辺の景色を巡るレトロバス（湖畔ビュー向け）",
+          duration: "approx. 20–30 min",
+          fare: "about 1,000 JPY (one-day pass)",
+          busNumber: "Sightseeing Bus Red Line",
+          steps: {
+            board: {
+              en: "Kawaguchiko Station Bus Stop 2",
+              ja: "河口湖駅 2番乗り場",
+              mapUrl:
+                "https://www.google.com/maps/search/?api=1&query=Kawaguchiko+Station+Bus+Stop+2",
+              landmarkEn:
+                "In front of the station, platform 2 (red sightseeing bus).",
+              landmarkJa: "駅前ロータリー内の2番乗り場。赤い観光バスが停まる場所。",
+            },
+            alight: {
+              en: "Lake View Park bus stop",
+              ja: "湖畔公園前 バス停",
+              mapUrl:
+                "https://www.google.com/maps/search/?api=1&query=Lake+View+Park+bus+stop",
+              landmarkEn:
+                "Next to the lakeside park entrance and parking area.",
+              landmarkJa: "湖畔公園入口と駐車場のすぐ横。",
+            },
+          },
+          notes: [
+            "You can get off at several viewpoints and take the next bus.",
+            "One-day pass is often cheaper than single tickets if you ride multiple times.",
+          ],
+          announce: {
+            before: "Next, Lake View Park.",
+            ja: "次は、湖畔公園前です。",
+            tip: "If you are not sure, ask the driver: 'Lake view park?' when you get on.",
+          },
+          headwayInfo: {
+            approxEn: "Runs roughly every 20–30 minutes.",
+            approxJa: "20〜30分間隔で運行。",
+            lastBusEn: "Last loop bus around 18:00.",
+            lastBusJa: "最終の周遊バスは18:00前後。",
+            sampleDepartures: ["10:20", "10:50", "11:20"],
+          },
+        },
+        {
+          id: "station-hotel-1",
+          tags: ["station", "hotel", "ryokan"],
+          fromKeywords: ["station", "kawaguchiko station", "train"],
+          toKeywords: ["hotel", "ryokan", "onsen"],
+          summaryEn: "Bus from station area to hotel / ryokan district",
+          summaryJa: "駅から温泉旅館エリアへ向かう路線バスのイメージ",
+          duration: "approx. 10–20 min",
+          fare: "around 200–300 JPY",
+          busNumber: "Local Bus (Hotel / Onsen area)",
+          steps: {
+            board: {
+              en: "Station front bus stop",
+              ja: "駅前 バス停",
+              mapUrl:
+                "https://www.google.com/maps/search/?api=1&query=station+front+bus+stop",
+              landmarkEn: "In front of the station rotary, near the taxi stand.",
+              landmarkJa: "駅前ロータリー内、タクシー乗り場の近く。",
+            },
+            alight: {
+              en: "Hotel / Onsen district bus stop",
+              ja: "温泉街入口 バス停",
+              mapUrl:
+                "https://www.google.com/maps/search/?api=1&query=onsen+district+bus+stop",
+              landmarkEn:
+                "At the entrance of the hotel / onsen district, before the slope.",
+              landmarkJa: "温泉街の入口付近。坂道が始まる手前。",
+            },
+          },
+          notes: [
+            "Show your hotel name to the driver to confirm the closest stop.",
+            "Many rural buses only take cash or IC card (no credit card).",
+          ],
+          announce: {
+            before: "Next, Onsen district entrance.",
+            ja: "次は、温泉街入口です。",
+            tip: "You can show your booking screen and ask: 'Is this okay for my hotel?'",
+          },
+          headwayInfo: {
+            approxEn: "About every 20–40 minutes.",
+            approxJa: "20〜40分に1本程度。",
+            lastBusEn: "Last bus usually around 21:00.",
+            lastBusJa: "終バスは21:00頃が目安。",
+            sampleDepartures: ["19:10", "19:40", "20:20"],
+          },
+        },
+      ];
+
+      const PRESETS = [
+        {
+          id: "kawaguchiko-iyashi",
+          from: "Kawaguchiko Station",
+          to: "Iyashi no Sato",
+        },
+        {
+          id: "kawaguchiko-lake-view",
+          from: "Kawaguchiko Station",
+          to: "Lake viewpoint",
+        },
+        {
+          id: "station-hotel",
+          from: "Station",
+          to: "Hotel / Onsen",
+        },
+      ];
+
+      function normalize(text) {
+        return text
+          .toLowerCase()
+          .normalize("NFKC")
+          .replace(/[^a-z0-9\s/]+/g, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+      }
+
+      function fuzzyIncludes(source, query) {
+        if (!query) return true;
+        if (!source) return false;
+        return normalize(source).includes(normalize(query));
+      }
+
+      function searchRoutes(fromRaw, toRaw) {
+        const from = normalize(fromRaw);
+        const to = normalize(toRaw);
+        if (!from && !to) return [];
+
+        return ROUTES.filter((r) => {
+          const allFrom = [
+            ...(r.fromKeywords || []),
+            ...(r.tags || []),
+          ].join(" ");
+          const allTo = [
+            ...(r.toKeywords || []),
+            ...(r.tags || []),
+          ].join(" ");
+
+          const fromMatch = from ? fuzzyIncludes(allFrom, from) : true;
+          const toMatch = to ? fuzzyIncludes(allTo, to) : true;
+          return fromMatch && toMatch;
+        });
+      }
+
+      function renderMiniTimetable(route, t) {
+        const info = route.headwayInfo;
+        if (!info) return "";
+        const approx = currentLang === "ja" ? info.approxJa : info.approxEn;
+        const last = currentLang === "ja" ? info.lastBusJa : info.lastBusEn;
+        const times = info.sampleDepartures || [];
+        return `
+          <div class="mini-timetable">
+            <div class="tips-heading" style="font-size:0.72rem;margin-bottom:2px;">${
+              t.miniTimeTitle
+            }</div>
+            <div class="mini-timetable-note">${approx}<br />${last}</div>
+            ${times
+              .map(
+                (time) => `
+              <div class="mini-timetable-row">
+                <div class="mini-timetable-time">${time}</div>
+                <div class="mini-timetable-note">→ ${route.steps.alight.en}</div>
+              </div>
+            `
+              )
+              .join("")}
+          </div>
+        `;
+      }
+
+      function renderPhotoGuide(route, t) {
+        const board = route.steps.board;
+        const alight = route.steps.alight;
+        const landmarkBoard =
+          currentLang === "ja" ? board.landmarkJa : board.landmarkEn;
+        const landmarkAlight =
+          currentLang === "ja" ? alight.landmarkJa : alight.landmarkEn;
+        return `
+          <div class="photo-guide">
+            <div class="tips-heading" style="font-size:0.72rem;margin-bottom:2px;">${
+              t.findStopTitle
+            }</div>
+            <div class="stop-landmark"><b>${t.board}</b> ${
+          t.landmarkLabel
+        } ${landmarkBoard}</div>
+            <div class="stop-landmark"><b>${t.alight}</b> ${
+          t.landmarkLabel
+        } ${landmarkAlight}</div>
+          </div>
+        `;
+      }
+
+      function renderRoutes(list) {
+        const container = document.getElementById("routes");
+        container.innerHTML = "";
+        const t = TEXT[currentLang];
+
+        if (!list.length) {
+          container.innerHTML = `<div class="empty">${t.empty}</div>`;
+          return;
+        }
+
+        for (const route of list) {
+          const card = document.createElement("div");
+          card.className = "route-card";
+          const summary =
+            currentLang === "ja" ? route.summaryJa : route.summaryEn;
+          card.innerHTML = `
+            <div class="route-header">
+              <div class="route-main">${summary}</div>
+              <div class="route-time">${route.duration}</div>
+            </div>
+            <div class="route-detail">
+              <span class="badge">${route.busNumber}</span>
+              <span class="badge">${route.fare}</span>
+            </div>
+            <div class="stop-row">
+              <div class="stop-label">${t.board}</div>
+              <div class="stop-name-en">${route.steps.board.en}</div>
+              <div class="stop-name-ja">${route.steps.board.ja}</div>
+              <a class="map-link" href="${route.steps.board.mapUrl}" target="_blank" rel="noopener noreferrer">
+                🔗 ${t.openMap}
+              </a>
+            </div>
+            <div class="stop-row">
+              <div class="stop-label">${t.alight}</div>
+              <div class="stop-name-en">${route.steps.alight.en}</div>
+              <div class="stop-name-ja">${route.steps.alight.ja}</div>
+              <a class="map-link" href="${route.steps.alight.mapUrl}" target="_blank" rel="noopener noreferrer">
+                🔗 ${t.openMap}
+              </a>
+            </div>
+            <div class="pill-row">
+              ${route.notes.map((n) => `<div class="pill">${n}</div>`).join("")}
+            </div>
+            <div class="announce">
+              <div><b>${t.busAnnEn}</b> "${route.announce.before}"</div>
+              <div><b>${t.busAnnJa}</b> 「${route.announce.ja}」</div>
+              <div class="tips-sub"><b>${t.tipLabel}</b> ${route.announce.tip}</div>
+            </div>
+            ${renderMiniTimetable(route, t)}
+            ${renderPhotoGuide(route, t)}
+          `;
+
+          container.appendChild(card);
+        }
+      }
+
+      function renderPresets() {
+        const row = document.getElementById("presets");
+        row.innerHTML = "";
+        for (const p of PRESETS) {
+          const btn = document.createElement("button");
+          btn.className = "preset-btn";
+          btn.textContent = `${p.from} → ${p.to}`;
+          btn.addEventListener("click", () => {
+            document.getElementById("from").value = p.from;
+            document.getElementById("to").value = p.to;
+            doSearch();
+          });
+          row.appendChild(btn);
+        }
+      }
+
+      function renderText() {
+        const t = TEXT[currentLang];
+        document.getElementById("title").textContent = t.title;
+        document.getElementById("subtitle").textContent = t.subtitle;
+        document.getElementById("fromLabel").textContent = t.fromLabel;
+        document.getElementById("fromHint").textContent = t.fromHint;
+        document.getElementById("toLabel").textContent = t.toLabel;
+        document.getElementById("toHint").textContent = t.toHint;
+        document.getElementById("searchBtn").textContent = t.searchBtn;
+        document.getElementById("presetTitle").textContent = t.presetTitle;
+        document.getElementById("presetSub").textContent = t.presetSub;
+        document.getElementById("routesTitle").textContent = t.routesTitle;
+        document.getElementById("tipsTitle").textContent = t.tipsTitle;
+
+        const tipsCard = document.getElementById("tipsCard");
+        const tip = t.tips;
+        tipsCard.innerHTML = `
+          <div class="tips-heading">${tip.lastBusHeading}</div>
+          <div class="tips-sub">${tip.lastBusSub}</div>
+          <ul>
+            ${tip.lastBusList.map((x) => `<li>${x}</li>`).join("")}
+          </ul>
+          <div class="tips-heading" style="margin-top: 8px">${
+            tip.phrasesHeading
+          }</div>
+          <ul>
+            ${tip.phrases
+              .map((p) => `<li><span class="phrase">${p}</span></li>`)
+              .join("")}
+          </ul>
+          <div class="tips-sub" style="margin-top: 4px">${tip.jpExample}</div>
+        `;
+
+        const fromVal = document.getElementById("from").value;
+        const toVal = document.getElementById("to").value;
+        const routes = searchRoutes(fromVal, toVal);
+        renderRoutes(routes);
+      }
+
+      const fromInput = document.getElementById("from");
+      const toInput = document.getElementById("to");
+      const searchBtn = document.getElementById("searchBtn");
+
+      function doSearch() {
+        const routes = searchRoutes(fromInput.value, toInput.value);
+        renderRoutes(routes);
+      }
+
+      searchBtn.addEventListener("click", doSearch);
+      fromInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") doSearch();
+      });
+      toInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") doSearch();
+      });
+
+      document.querySelectorAll(".lang-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const lang = btn.getAttribute("data-lang");
+          currentLang = lang;
+          document
+            .querySelectorAll(".lang-btn")
+            .forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          renderText();
+        });
+      });
+
+      renderPresets();
+      renderText();
+      renderRoutes([]);
+    </script>
+  </body>
+</html>
